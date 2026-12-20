@@ -17,13 +17,13 @@ window.GALLERY = {
     x: ""
   },
   characters: [
-    // {
-    //   id: "sample",
-    //   name: "サンプル",
-    //   cover: "images/sample/001.jpg",
-    //   photos: [
-    //     { src: "images/sample/001.jpg", prompt: "生成プロンプトをここに" }
-    //   ]
-    // }
+    {
+      id: "akanaga-riku",
+      name: "赤永 陸玖",
+      cover: "images/akanaga-riku/001.jpg",
+      photos: [
+        { src: "images/akanaga-riku/001.jpg" }
+      ]
+    }
   ]
 };
