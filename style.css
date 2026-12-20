@@ -420,3 +420,20 @@ a:hover { color: #fff; }
   .lb-next { right: 2px; }
   .lb-figure img { max-height: calc(100vh - 210px); }
 }
+
+.reload-btn {
+  font-family: inherit;
+  margin-top: 10px;
+  padding: 5px 22px;
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--lavender);
+  letter-spacing: 0.24em;
+  cursor: pointer;
+  transition: background 0.25s, border-color 0.25s;
+}
+
+.reload-btn:hover {
+  background: rgba(123, 75, 183, 0.35);
+  border-color: var(--violet-bright);
+}

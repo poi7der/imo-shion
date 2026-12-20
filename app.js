@@ -208,6 +208,13 @@
     }
   });
 
+  var reloadBtn = document.getElementById("reload-btn");
+  if (reloadBtn) {
+    reloadBtn.addEventListener("click", function () {
+      location.href = location.pathname + "?v=" + Date.now() + location.hash;
+    });
+  }
+
   renderLinks();
   window.addEventListener("hashchange", route);
   route();
