@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>春紫苑 管理</title>
+<meta name="theme-color" content="#12081f">
+<style>
+  :root{
+    --bg:#12081f; --panel:#1d0f33; --panel2:#251444; --line:#5b4390;
+    --text:#efe9fb; --muted:#b9a8d9; --accent:#c9a7ff; --danger:#ff9db1;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:"Hiragino Mincho ProN","Yu Mincho",serif;line-height:1.6}
+  .wrap{max-width:880px;margin:0 auto;padding:20px 16px 120px}
+  h1{font-size:1.5rem;letter-spacing:.2em;text-align:center;margin:12px 0 4px}
+  .sub{text-align:center;color:var(--muted);margin:0 0 20px;font-size:.9rem}
+  section{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+    padding:16px;margin-bottom:16px}
+  h2{font-size:1.05rem;margin:0 0 10px;letter-spacing:.1em}
+  label{display:block;font-size:.85rem;color:var(--muted);margin:10px 0 4px}
+  input[type=text],input[type=password],input[type=url],textarea{
+    width:100%;background:#150a28;color:var(--text);border:1px solid var(--line);
+    border-radius:6px;padding:9px 10px;font:inherit;font-size:.95rem}
+  textarea{min-height:84px;resize:vertical}
+  button{background:var(--panel2);color:var(--text);border:1px solid var(--line);
+    border-radius:6px;padding:8px 14px;font:inherit;cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  button.primary{background:#4b2a86;border-color:var(--accent)}
+  button.danger{color:var(--danger)}
+  button:disabled{opacity:.45;cursor:default}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .grow{flex:1}
+  .note{font-size:.85rem;color:var(--muted)}
+  .status{font-size:.9rem;min-height:1.4em}
+  .ok{color:#a7e8bd}.err{color:var(--danger)}
+  .char{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px;background:#180c2e}
+  .photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:10px}
+  .photo{border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--panel)}
+  .photo img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:6px;background:#0b0517;display:block}
+  .photo .cap{font-size:.8rem;color:var(--muted);margin:6px 0 0;word-break:break-all}
+  .badge{display:inline-block;border:1px solid var(--accent);color:var(--accent);
+    border-radius:999px;padding:0 10px;font-size:.78rem;margin-left:8px}
+  .savebar{position:fixed;left:0;right:0;bottom:0;background:rgba(18,8,31,.95);
+    border-top:1px solid var(--line);padding:12px 16px}
+  .savebar .inner{max-width:880px;margin:0 auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  a{color:var(--accent)}
+  details{margin-top:8px}
+  summary{cursor:pointer;color:var(--accent)}
+  ol{padding-left:1.4em}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>春紫苑 管理</h1>
+  <p class="sub">キャラ・画像・プロンプトを自分で追加／修正するページ</p>
+
+  <section>
+    <h2>GitHubトークン</h2>
+    <p class="note">保存には、このリポジトリだけに書き込めるトークンが必要です。
+    トークンはこのブラウザの中だけに保存され、GitHub以外には送られません。</p>
+    <details>
+      <summary>トークンの作り方（初回だけ）</summary>
+      <ol class="note">
+        <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHubのトークン作成ページ</a>を開く</li>
+        <li>Token name：<code>imo-shion-admin</code>、Expiration：お好み（長めでも可）</li>
+        <li>Repository access：「Only select repositories」→ <code>poi7der/imo-shion</code> を選ぶ</li>
+        <li>Permissions → Repository permissions → <b>Contents</b> を「Read and write」にする（他は不要）</li>
+        <li>Generate token → 表示された <code>github_pat_…</code> を下に貼る</li>
+      </ol>
+    </details>
+    <label for="token">トークン</label>
+    <div class="row">
+      <input class="grow" type="password" id="token" placeholder="github_pat_…" autocomplete="off">
+      <button id="token-save" type="button">保存して確認</button>
+      <button id="token-clear" type="button" class="danger">消す</button>
+    </div>
+    <p class="status" id="token-status"></p>
+  </section>
+
+  <section>
+    <h2>外部リンク</h2>
+    <label for="link-poipiku">成人向けはこちら（ポイピクURL）</label>
+    <input type="url" id="link-poipiku" placeholder="https://poipiku.com/…">
+    <label for="link-x">XのURL</label>
+    <input type="url" id="link-x" placeholder="https://x.com/…">
+  </section>
+
+  <section>
+    <h2>キャラクター</h2>
+    <p class="note">各キャラ、1枚目が一覧の代表画像になります（1:1アイコン推奨）。
+    画像はアップロード時に自動で長辺1600px・JPEGに圧縮され、メタデータは除去されます。</p>
+    <div id="chars"></div>
+    <button id="add-char" type="button" class="primary">＋ キャラを追加</button>
+  </section>
+
+  <p class="note"><a href="./">← ギャラリーに戻る</a></p>
+</div>
+
+<div class="savebar">
+  <div class="inner">
+    <button id="reload" type="button">再読み込み</button>
+    <span class="status grow" id="save-status">読み込み中…</span>
+    <button id="save" type="button" class="primary" disabled>保存して公開</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+const OWNER = "poi7der", REPO = "imo-shion", BRANCH = "main";
+const API = "https://api.github.com/repos/" + OWNER + "/" + REPO;
+const TOKEN_KEY = "imo-shion-admin-token";
+
+let gallery = { links: { poipiku: "", x: "" }, characters: [] };
+let loadedDataSha = null;      // 読み込んだ時点の data.js の blob SHA
+let deletedPaths = new Set();  // 保存時にリポジトリから消す画像パス
+let dirty = false;
+
+const $ = (id) => document.getElementById(id);
+const token = () => localStorage.getItem(TOKEN_KEY) || "";
+
+function setStatus(id, msg, cls) {
+  const el = $(id);
+  el.textContent = msg;
+  el.className = "status grow " + (cls || "");
+  if (id === "token-status") el.className = "status " + (cls || "");
+}
+function markDirty() {
+  dirty = true;
+  $("save").disabled = !token();
+  setStatus("save-status", "未保存の変更があります");
+}
+
+async function api(path, opts) {
+  opts = opts || {};
+  const headers = { "Accept": "application/vnd.github+json" };
+  if (token()) headers["Authorization"] = "Bearer " + token();
+  if (opts.body) headers["Content-Type"] = "application/json";
+  const res = await fetch(API + path, {
+    method: opts.method || "GET",
+    headers,
+    body: opts.body ? JSON.stringify(opts.body) : undefined
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error((data.message || res.status) + " (" + res.status + ")");
+  return data;
+}
+
+function b64ToText(b64) {
+  const bin = atob(b64.replace(/\n/g, ""));
+  const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+function textToB64(text) {
+  const bytes = new TextEncoder().encode(text);
+  let bin = "";
+  bytes.forEach((b) => { bin += String.fromCharCode(b); });
+  return btoa(bin);
+}
+function blobToB64(blob) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result).split(",")[1]);
+    r.onerror = reject;
+    r.readAsDataURL(blob);
+  });
+}
+
+function parseGallery(text) {
+  const start = text.indexOf("{"), end = text.lastIndexOf("}");
+  if (start < 0 || end < 0) throw new Error("data.js の形式が読めません");
+  return Function('"use strict"; return (' + text.slice(start, end + 1) + ");")();
+}
+function serializeGallery(g) {
+  const lines = [];
+  lines.push("// 春紫苑 ギャラリーデータ（管理ページから編集できます）");
+  lines.push("window.GALLERY = {");
+  lines.push("  links: {");
+  lines.push("    poipiku: " + JSON.stringify(g.links.poipiku || "") + ",");
+  lines.push("    x: " + JSON.stringify(g.links.x || ""));
+  lines.push("  },");
+  lines.push("  characters: [");
+  g.characters.forEach((c, ci) => {
+    lines.push("    {");
+    lines.push("      id: " + JSON.stringify(c.id) + ",");
+    lines.push("      name: " + JSON.stringify(c.name) + ",");
+    if (c.photos.length) lines.push("      cover: " + JSON.stringify(c.photos[0].src) + ",");
+    lines.push("      photos: [");
+    c.photos.forEach((p, pi) => {
+      const prompt = p.prompt ? ", prompt: " + JSON.stringify(p.prompt) : "";
+      lines.push("        { src: " + JSON.stringify(p.src) + prompt + " }" +
+        (pi < c.photos.length - 1 ? "," : ""));
+    });
+    lines.push("      ]");
+    lines.push("    }" + (ci < g.characters.length - 1 ? "," : ""));
+  });
+  lines.push("  ]");
+  lines.push("};");
+  lines.push("");
+  return lines.join("\n");
+}
+
+async function load() {
+  setStatus("save-status", "読み込み中…");
+  const file = await api("/contents/data.js?ref=" + BRANCH);
+  loadedDataSha = file.sha;
+  gallery = parseGallery(b64ToText(file.content));
+  gallery.links = gallery.links || { poipiku: "", x: "" };
+  gallery.characters = gallery.characters || [];
+  gallery.characters.forEach((c) => { c._existing = true; });
+  deletedPaths = new Set();
+  dirty = false;
+  $("link-poipiku").value = gallery.links.poipiku || "";
+  $("link-x").value = gallery.links.x || "";
+  render();
+  $("save").disabled = true;
+  setStatus("save-status", token() ? "読み込み完了" : "読み込み完了（保存にはトークンが必要です）", "ok");
+}
+
+function imgUrl(photo) {
+  if (photo._url) return photo._url;
+  return "https://raw.githubusercontent.com/" + OWNER + "/" + REPO + "/" + BRANCH + "/" + photo.src;
+}
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+
+function render() {
+  const box = $("chars");
+  box.innerHTML = "";
+  gallery.characters.forEach((c, ci) => {
+    const card = el("div", "char");
+    const head = el("div", "row");
+    head.appendChild(el("strong", null, c.name || "(名前未入力)"));
+    if (ci === 0) head.appendChild(el("span", "badge", "先頭"));
+    const spacer = el("span", "grow"); head.appendChild(spacer);
+    const up = el("button", null, "↑"); up.type = "button"; up.disabled = ci === 0;
+    up.onclick = () => { [gallery.characters[ci-1], gallery.characters[ci]] = [c, gallery.characters[ci-1]]; markDirty(); render(); };
+    const down = el("button", null, "↓"); down.type = "button"; down.disabled = ci === gallery.characters.length - 1;
+    down.onclick = () => { [gallery.characters[ci+1], gallery.characters[ci]] = [c, gallery.characters[ci+1]]; markDirty(); render(); };
+    const del = el("button", "danger", "キャラ削除"); del.type = "button";
+    del.onclick = () => {
+      if (!confirm("「" + (c.name || c.id) + "」を削除しますか？（保存するまで公開側は変わりません）")) return;
+      c.photos.forEach((p) => { if (p.src && !p._blob) deletedPaths.add(p.src); });
+      gallery.characters.splice(ci, 1); markDirty(); render();
+    };
+    head.append(up, down, del);
+    card.appendChild(head);
+
+    card.appendChild(el("label", null, "名前"));
+    const name = el("input"); name.type = "text"; name.value = c.name || "";
+    name.placeholder = "例：赤永 陸玖";
+    name.oninput = () => { c.name = name.value; markDirty(); };
+    card.appendChild(name);
+
+    card.appendChild(el("label", null, "ID（URL用・英小文字/数字/ハイフン）"));
+    const id = el("input"); id.type = "text"; id.value = c.id || "";
+    id.placeholder = "例：akanaga-riku";
+    id.disabled = !!c._existing;
+    if (c._existing) id.title = "既存キャラのIDは変更できません";
+    id.oninput = () => { c.id = id.value.trim(); markDirty(); };
+    card.appendChild(id);
+
+    const photos = el("div", "photos");
+    c.photos.forEach((p, pi) => {
+      const pc = el("div", "photo");
+      const img = el("img"); img.src = imgUrl(p); img.alt = "";
+      pc.appendChild(img);
+      pc.appendChild(el("p", "cap",
+        (pi === 0 ? "1枚目（代表画像）" : (pi + 1) + "枚目") +
+        (p._blob ? "・未保存の新規画像" : "・" + (p.src || ""))));
+      pc.appendChild(el("label", null, "生成プロンプト（任意）"));
+      const ta = el("textarea"); ta.value = p.prompt || "";
+      ta.oninput = () => { p.prompt = ta.value; markDirty(); };
+      pc.appendChild(ta);
+      const row = el("div", "row");
+      const replace = el("button", null, "画像を差し替え"); replace.type = "button";
+      replace.onclick = () => pickImage(async (blob) => {
+        if (p.src && !p._blob) deletedPaths.add(p.src);
+        p._blob = blob; p._url = URL.createObjectURL(blob); p.src = "";
+        markDirty(); render();
+      });
+      const left = el("button", null, "←"); left.type = "button"; left.disabled = pi === 0;
+      left.onclick = () => { [c.photos[pi-1], c.photos[pi]] = [p, c.photos[pi-1]]; markDirty(); render(); };
+      const right = el("button", null, "→"); right.type = "button"; right.disabled = pi === c.photos.length - 1;
+      right.onclick = () => { [c.photos[pi+1], c.photos[pi]] = [p, c.photos[pi+1]]; markDirty(); render(); };
+      const pd = el("button", "danger", "削除"); pd.type = "button";
+      pd.onclick = () => {
+        if (p.src && !p._blob) deletedPaths.add(p.src);
+        c.photos.splice(pi, 1); markDirty(); render();
+      };
+      row.append(replace, left, right, pd);
+      pc.appendChild(row);
+      photos.appendChild(pc);
+    });
+    card.appendChild(photos);
+
+    const addPhoto = el("button", null, "＋ 画像を追加"); addPhoto.type = "button";
+    addPhoto.style.marginTop = "10px";
+    addPhoto.onclick = () => pickImage((blob) => {
+      c.photos.push({ src: "", prompt: "", _blob: blob, _url: URL.createObjectURL(blob) });
+      markDirty(); render();
+    });
+    card.appendChild(addPhoto);
+    box.appendChild(card);
+  });
+}
+
+function pickImage(onDone) {
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = "image/*";
+  input.onchange = async () => {
+    const file = input.files[0];
+    if (!file) return;
+    try {
+      onDone(await compress(file));
+    } catch (e) {
+      alert("画像を読み込めませんでした: " + e.message);
+    }
+  };
+  input.click();
+}
+
+async function compress(file) {
+  const bmp = await createImageBitmap(file);
+  const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const w = Math.round(bmp.width * scale), h = Math.round(bmp.height * scale);
+  const canvas = document.createElement("canvas");
+  canvas.width = w; canvas.height = h;
+  canvas.getContext("2d").drawImage(bmp, 0, 0, w, h);
+  return new Promise((resolve, reject) =>
+    canvas.toBlob((b) => b ? resolve(b) : reject(new Error("変換失敗")), "image/jpeg", 0.86));
+}
+
+function validate() {
+  const ids = new Set();
+  for (const c of gallery.characters) {
+    if (!c.name.trim()) return "名前が未入力のキャラがあります";
+    if (!/^[a-z0-9][a-z0-9-]*$/.test(c.id || "")) return "「" + c.name + "」のIDは英小文字・数字・ハイフンで入力してください";
+    if (ids.has(c.id)) return "ID「" + c.id + "」が重複しています";
+    ids.add(c.id);
+    if (!c.photos.length) return "「" + c.name + "」に画像がありません";
+  }
+  return null;
+}
+
+async function save() {
+  const err = validate();
+  if (err) { setStatus("save-status", err, "err"); return; }
+  if (!token()) { setStatus("save-status", "先にトークンを保存してください", "err"); return; }
+  $("save").disabled = true;
+  try {
+    setStatus("save-status", "保存中…");
+    // 競合チェック：読み込み後に data.js が変わっていたら止める
+    const current = await api("/contents/data.js?ref=" + BRANCH);
+    if (current.sha !== loadedDataSha) {
+      setStatus("save-status", "他の場所で更新されています。再読み込みしてから編集し直してください", "err");
+      return;
+    }
+    // 新規画像にパスを割り当てる
+    const stamp = Date.now().toString(36);
+    let n = 0;
+    for (const c of gallery.characters) {
+      for (const p of c.photos) {
+        if (p._blob && !p.src) p.src = "images/" + c.id + "/" + stamp + "-" + (++n) + ".jpg";
+      }
+    }
+    gallery.links.poipiku = $("link-poipiku").value.trim();
+    gallery.links.x = $("link-x").value.trim();
+
+    const ref = await api("/git/ref/heads/" + BRANCH);
+    const headSha = ref.object.sha;
+    const commit = await api("/git/commits/" + headSha);
+
+    const tree = [];
+    const dataBlob = await api("/git/blobs", { method: "POST",
+      body: { content: textToB64(serializeGallery(gallery)), encoding: "base64" } });
+    tree.push({ path: "data.js", mode: "100644", type: "blob", sha: dataBlob.sha });
+
+    for (const c of gallery.characters) {
+      for (const p of c.photos) {
+        if (!p._blob) continue;
+        const blob = await api("/git/blobs", { method: "POST",
+          body: { content: await blobToB64(p._blob), encoding: "base64" } });
+        tree.push({ path: p.src, mode: "100644", type: "blob", sha: blob.sha });
+      }
+    }
+    const stillUsed = new Set();
+    gallery.characters.forEach((c) => c.photos.forEach((p) => stillUsed.add(p.src)));
+    for (const path of deletedPaths) {
+      if (!stillUsed.has(path)) tree.push({ path, mode: "100644", type: "blob", sha: null });
+    }
+
+    const newTree = await api("/git/trees", { method: "POST",
+      body: { base_tree: commit.tree.sha, tree } });
+    const newCommit = await api("/git/commits", { method: "POST",
+      body: { message: "管理ページから更新", tree: newTree.sha, parents: [headSha] } });
+    await api("/git/refs/heads/" + BRANCH, { method: "PATCH", body: { sha: newCommit.sha } });
+
+    setStatus("save-status", "保存しました。公開ページへの反映まで数分かかることがあります", "ok");
+    await load();
+  } catch (e) {
+    setStatus("save-status", "保存に失敗しました: " + e.message, "err");
+    $("save").disabled = false;
+  }
+}
+
+async function checkToken() {
+  if (!token()) { setStatus("token-status", "トークン未保存（閲覧のみ）"); return; }
+  try {
+    const repo = await api("");
+    if (repo.permissions && repo.permissions.push) {
+      setStatus("token-status", "トークンOK：保存できます", "ok");
+    } else {
+      setStatus("token-status", "トークンは読めますが書き込み権限が確認できません（Contents: Read and write が必要）", "err");
+    }
+  } catch (e) {
+    setStatus("token-status", "トークンが使えません: " + e.message, "err");
+  }
+}
+
+$("token-save").onclick = async () => {
+  const v = $("token").value.trim();
+  if (v) localStorage.setItem(TOKEN_KEY, v);
+  $("token").value = "";
+  await checkToken();
+  if (dirty) $("save").disabled = !token();
+};
+$("token-clear").onclick = () => {
+  localStorage.removeItem(TOKEN_KEY);
+  $("save").disabled = true;
+  checkToken();
+};
+$("add-char").onclick = () => {
+  gallery.characters.push({ id: "", name: "", photos: [] });
+  markDirty(); render();
+  window.scrollTo(0, document.body.scrollHeight);
+};
+$("link-poipiku").oninput = markDirty;
+$("link-x").oninput = markDirty;
+$("reload").onclick = () => {
+  if (dirty && !confirm("未保存の変更を破棄して再読み込みしますか？")) return;
+  load().catch((e) => setStatus("save-status", "読み込み失敗: " + e.message, "err"));
+};
+$("save").onclick = save;
+
+load()
+  .then(() => checkToken())
+  .catch((e) => setStatus("save-status", "読み込み失敗: " + e.message, "err"));
+</script>
+</body>
+</html>
