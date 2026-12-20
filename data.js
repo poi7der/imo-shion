@@ -13,7 +13,7 @@
 
 window.GALLERY = {
   links: {
-    poipiku: "",
+    poipiku: "https://poipiku.com/15197574/",
     x: ""
   },
   characters: [
