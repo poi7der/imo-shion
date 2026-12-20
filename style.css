@@ -289,6 +289,7 @@ a:hover { color: #fff; }
   align-items: center;
   justify-content: center;
   padding: 24px 64px;
+  overflow-y: auto;
 }
 
 .lightbox[hidden] { display: none; }
@@ -351,6 +352,11 @@ a:hover { color: #fff; }
   border-top: 1px solid var(--line-soft);
 }
 
+/* プロンプトを開いたら画像を縮め、本文だけスクロールできるようにする */
+.lb-figure:has(.prompt-box[open]) img {
+  max-height: 40vh;
+}
+
 .prompt-text {
   margin: 14px 0;
   white-space: pre-wrap;
@@ -358,6 +364,10 @@ a:hover { color: #fff; }
   font-size: 0.88rem;
   line-height: 1.8;
   color: var(--lavender);
+  max-height: 28vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-right: 6px;
 }
 
 .prompt-copy {
